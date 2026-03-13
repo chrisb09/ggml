@@ -44,8 +44,8 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
         const int32_t qs_b0 = cache_b.qs[iqs];
         const int32_t qs_b1 = cache_b.qs[iqs + 4];
 
-        q_sum += dotPacked4x8EXT(qs_a.x, qs_b0);
-        q_sum += dotPacked4x8EXT(qs_a.y, qs_b1);
+        q_sum += GGML_DOT4x8(qs_a.x, qs_b0);
+        q_sum += GGML_DOT4x8(qs_a.y, qs_b1);
     }
 
 #ifdef DATA_A_Q4_0
@@ -100,8 +100,8 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
         const int32_t qs_b0 = cache_b.qs[iqs];
         const int32_t qs_b1 = cache_b.qs[iqs + 4];
 
-        q_sum += dotPacked4x8EXT(qs_a0, qs_b0);
-        q_sum += dotPacked4x8EXT(qs_a1, qs_b1);
+        q_sum += GGML_DOT4x8(qs_a0, qs_b0);
+        q_sum += GGML_DOT4x8(qs_a1, qs_b1);
     }
 
 #ifdef DATA_A_Q5_0
@@ -137,7 +137,7 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
         const int32_t qs_a = cache_a[ib_a].qs[iqs];
         const int32_t qs_b = cache_b.qs[iqs];
 
-        q_sum += dotPacked4x8EXT(qs_a, qs_b);
+        q_sum += GGML_DOT4x8(qs_a, qs_b);
     }
 
     return ACC_TYPE(float(q_sum) * float(cache_a[ib_a].dm) * float(cache_b.ds.x));
@@ -176,7 +176,7 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
     [[unroll]] for (uint iqs = 0; iqs < 8; iqs++) {
         const int32_t qs_a = cache_a[ib_a].qs[iqs];
 
-        q_sum += dotPacked4x8EXT(qs_a, cache_b.qs[iqs]);
+        q_sum += GGML_DOT4x8(qs_a, cache_b.qs[iqs]);
     }
 
     return ACC_TYPE(float(cache_a[ib_a].d) * float(cache_b.ds.x) * float(q_sum));
@@ -226,8 +226,8 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
         const int32_t scale_m = int32_t(scale >> 4) * 0x01010101; // Duplicate 8-bit value across 32-bits.
         const int32_t qs_a = int32_t((cache_a[ib_a].qs[iqs / 4] >> ((iqs % 4) * 2)) & 0x03030303);
 
-        sum_d += dotPacked4x8EXT(qs_a, cache_b.qs[iqs]) * (scale & 0xF);
-        sum_m += dotPacked4x8EXT(scale_m, cache_b.qs[iqs]);
+        sum_d += GGML_DOT4x8(qs_a, cache_b.qs[iqs]) * (scale & 0xF);
+        sum_m += GGML_DOT4x8(scale_m, cache_b.qs[iqs]);
     }
 
     return ACC_TYPE(float(cache_b.ds.x) * (float(cache_a[ib_a].dm.x) * float(sum_d) - float(cache_a[ib_a].dm.y) * float(sum_m)));
@@ -284,7 +284,7 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
         // Subtract 4 from the quants to correct the 3rd bit offset
         const int32_t qs_a = pack32(unpack8(int32_t((cache_a[ib_a].qs[iqs / 2] >> ((iqs % 2) * 4)) & 0x0F0F0F0F)) - int8_t(4));
 
-        q_sum += dotPacked4x8EXT(qs_a, cache_b.qs[iqs]);
+        q_sum += GGML_DOT4x8(qs_a, cache_b.qs[iqs]);
     }
     result += float(cache_a[ib_a].d_scales[0]) * float(q_sum);
     q_sum = 0;
@@ -292,7 +292,7 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
     [[unroll]] for (uint iqs = 4; iqs < 8; iqs++) {
         const int32_t qs_a = pack32(unpack8(int32_t((cache_a[ib_a].qs[iqs / 2] >> ((iqs % 2) * 4)) & 0x0F0F0F0F)) - int8_t(4));
 
-        q_sum += dotPacked4x8EXT(qs_a, cache_b.qs[iqs]);
+        q_sum += GGML_DOT4x8(qs_a, cache_b.qs[iqs]);
     }
     result += float(cache_a[ib_a].d_scales[1]) * float(q_sum);
 
@@ -356,7 +356,7 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
         const int32_t qs_a = cache_a[ib_a].qs[iqs];
 #endif
 
-        q_sum += dotPacked4x8EXT(qs_a, cache_b.qs[iqs]);
+        q_sum += GGML_DOT4x8(qs_a, cache_b.qs[iqs]);
     }
 
     return ACC_TYPE(float(cache_b.ds.x) * float(cache_a[ib_a].dm.x) * float(q_sum) - float(cache_a[ib_a].dm.y) * float(cache_b.ds.y));
@@ -404,7 +404,7 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
     [[unroll]] for (uint iqs = 0; iqs < 4; iqs++) {
         const int32_t qs_a = cache_a[ib_a].qs[iqs];
 
-        q_sum += dotPacked4x8EXT(qs_a, cache_b.qs[iqs]);
+        q_sum += GGML_DOT4x8(qs_a, cache_b.qs[iqs]);
     }
     result += float(cache_a[ib_a].d_scales[0]) * float(q_sum);
     q_sum = 0;
@@ -412,7 +412,7 @@ ACC_TYPE mmq_dot_product(const uint ib_a) {
     [[unroll]] for (uint iqs = 4; iqs < 8; iqs++) {
         const int32_t qs_a = cache_a[ib_a].qs[iqs];
 
-        q_sum += dotPacked4x8EXT(qs_a, cache_b.qs[iqs]);
+        q_sum += GGML_DOT4x8(qs_a, cache_b.qs[iqs]);
     }
     result += float(cache_a[ib_a].d_scales[1]) * float(q_sum);
 
@@ -452,3 +452,4 @@ void block_b_to_registers(const uint ib) {
         cache_b.qs[iqs] = buf_b[ib].qs[iqs];
     }
 }
+

@@ -7,6 +7,26 @@
 #extension GL_EXT_shader_explicit_arithmetic_types_int8 : require
 #extension GL_EXT_shader_16bit_storage : require
 
+#if defined(GGML_VK_USE_INT_DOT)
+#define GGML_DOT4x8(a, b) dotPacked4x8EXT(a, b)
+#else
+int ggml_dot4x8_manual(uint a, uint b) {
+    int a0 = bitfieldExtract(int(a), 0, 8);
+    int a1 = bitfieldExtract(int(a), 8, 8);
+    int a2 = bitfieldExtract(int(a), 16, 8);
+    int a3 = bitfieldExtract(int(a), 24, 8);
+
+    int b0 = bitfieldExtract(int(b), 0, 8);
+    int b1 = bitfieldExtract(int(b), 8, 8);
+    int b2 = bitfieldExtract(int(b), 16, 8);
+    int b3 = bitfieldExtract(int(b), 24, 8);
+
+    return a0*b0 + a1*b1 + a2*b2 + a3*b3;
+}
+
+#define GGML_DOT4x8(a, b) ggml_dot4x8_manual(uint(a), uint(b))
+#endif
+
 #if defined(DATA_A_F32)
 #define QUANT_K 1
 #define QUANT_R 1
