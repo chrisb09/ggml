@@ -56,7 +56,7 @@ void rope_norm(const uint i0, const uint i1, const uint i2, const uint i3, rope_
         return;
     }
 
-    const float theta_base = rope_data_pos[i2] * pow(p.theta_scale, i0/2.0f);
+    const float theta_base = float(rope_data_pos[i2]) * exp(float(i0/2) * log(p.theta_scale));
 
     const float freq_factor = p.has_ff != 0 ? rope_data_ff[i0/2] : 1.0f;
 
@@ -92,7 +92,7 @@ void rope_neox(const uint i0, const uint i1, const uint i2, const uint i3, rope_
         return;
     }
 
-    const float theta_base = rope_data_pos[i2] * pow(p.theta_scale, i0/2.0f);
+    const float theta_base = float(rope_data_pos[i2]) * exp(float(i0/2) * log(p.theta_scale));
 
     const float freq_factor = p.has_ff != 0 ? rope_data_ff[i0/2] : 1.0f;
 
